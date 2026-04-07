@@ -333,6 +333,8 @@ def conf_to_model_name(conf):
 
 def baseline_names(name):
     if "OLS" in name:
+        if "quadratic" in name:
+            return "Least Squares Quadratic"
         return "Least Squares"
     if name == "averaging":
         return "Averaging"

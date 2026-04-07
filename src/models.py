@@ -8,7 +8,7 @@ import warnings
 from sklearn import tree
 import xgboost as xgb
 
-from base_models import NeuralNetwork, ParallelNetworks
+from base_models import NeuralNetwork, NeuralNetwork_sigmoid, ParallelNetworks
 
 
 def build_model(conf):
@@ -33,13 +33,18 @@ def get_relevant_baselines(task_name):
             (NNModel, {"n_neighbors": 3}),
             (AveragingModel, {}),
         ],
+        "quadratic_regression": [
+            (LeastSquares_QuadraticModel, {}),
+            (NNModel, {"n_neighbors": 3}),
+            (AveragingModel, {}),
+        ],
         "linear_classification": [
             (NNModel, {"n_neighbors": 3}),
             (AveragingModel, {}),
         ],
         "sparse_linear_regression": [
             (LeastSquaresModel, {}),
-            (NNModel, {"n_neighbors": 3}),
+            # (NNModel, {"n_neighbors": 3}),
             (AveragingModel, {}),
         ]
         + [(LassoModel, {"alpha": alpha}) for alpha in [1, 0.1, 0.01, 0.001, 0.0001]],
@@ -51,6 +56,26 @@ def get_relevant_baselines(task_name):
                 GDModel,
                 {
                     "model_class": NeuralNetwork,
+                    "model_class_args": {
+                        "in_size": 20,
+                        "hidden_size": 100,
+                        "out_size": 1,
+                    },
+                    "opt_alg": "adam",
+                    "batch_size": 100,
+                    "lr": 5e-3,
+                    "num_steps": 100,
+                },
+            ),
+        ],
+        "sigmoid_2nn_regression": [
+            (LeastSquaresModel, {}),
+            (NNModel, {"n_neighbors": 3}),
+            (AveragingModel, {}),
+            (
+                GDModel,
+                {
+                    "model_class":  NeuralNetwork_sigmoid,
                     "model_class_args": {
                         "in_size": 20,
                         "hidden_size": 100,
@@ -198,6 +223,42 @@ class LeastSquaresModel:
             )
 
             pred = test_x @ ws
+            preds.append(pred[:, 0, 0])
+
+        return torch.stack(preds, dim=1)
+    
+    
+class LeastSquares_QuadraticModel:
+    def __init__(self, driver=None):
+        self.driver = driver
+        self.name = f"OLS_quadratic_driver={driver}"
+
+    def __call__(self, xs, ys, inds=None):
+        xs, ys = xs.cpu(), ys.cpu()
+        if inds is None:
+            inds = range(ys.shape[1])
+        else:
+            if max(inds) >= ys.shape[1] or min(inds) < 0:
+                raise ValueError("inds contain indices where xs and ys are not defined")
+
+        preds = []
+
+        for i in inds:
+            if i == 0:
+                preds.append(torch.zeros_like(ys[:, 0]))  # predict zero for first point
+                continue
+            train_xs, train_ys = xs[:, :i], ys[:, :i]
+            test_x = xs[:, i : i + 1]
+            
+            # quadratic features
+            train_phi = train_xs ** 2
+            test_phi = test_x ** 2
+
+            ws, _, _, _ = torch.linalg.lstsq(
+                train_phi, train_ys.unsqueeze(2), driver=self.driver
+            )
+
+            pred = test_phi @ ws
             preds.append(pred[:, 0, 0])
 
         return torch.stack(preds, dim=1)

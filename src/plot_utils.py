@@ -17,6 +17,12 @@ relevant_model_names = {
         "3-Nearest Neighbors",
         "Averaging",
     ],
+    "quadratic_regression": [
+        "Transformer",
+        "Least Squares Quadratic",
+        "3-Nearest Neighbors",
+        "Averaging",
+    ],
     "sparse_linear_regression": [
         "Transformer",
         "Least Squares",
@@ -32,6 +38,12 @@ relevant_model_names = {
         "XGBoost",
     ],
     "relu_2nn_regression": [
+        "Transformer",
+        "Least Squares",
+        "3-Nearest Neighbors",
+        "2-layer NN, GD",
+    ],
+    "sigmoid_2nn_regression": [
         "Transformer",
         "Least Squares",
         "3-Nearest Neighbors",
@@ -58,9 +70,10 @@ def basic_plot(metrics, models=None, trivial=1.0):
     ax.set_ylabel("squared error")
     ax.set_xlim(-1, len(low) + 0.1)
     ax.set_ylim(-0.1, 1.25)
+    # ax.grid(True, alpha=0.3)
 
     legend = ax.legend(loc="upper left", bbox_to_anchor=(1, 1))
-    fig.set_size_inches(4, 3)
+    fig.set_size_inches(6, 3)
     for line in legend.get_lines():
         line.set_linewidth(3)
 

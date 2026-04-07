@@ -15,6 +15,20 @@ class NeuralNetwork(nn.Module):
     def forward(self, x):
         out = self.net(x)
         return out
+    
+class NeuralNetwork_sigmoid(nn.Module):
+    def __init__(self, in_size=50, hidden_size=1000, out_size=1):
+        super(NeuralNetwork_sigmoid, self).__init__()
+
+        self.net = nn.Sequential(
+            nn.Linear(in_size, hidden_size),
+            nn.Sigmoid(),
+            nn.Linear(hidden_size, out_size),
+        )
+
+    def forward(self, x):
+        out = self.net(x)
+        return out
 
 
 class ParallelNetworks(nn.Module):

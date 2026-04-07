@@ -40,6 +40,8 @@ TASK_LIST = [
     "linear_classification",
     "relu_2nn_regression",
     "decision_tree",
+    "sigmoid_2nn_regression",
+    "quadratic_regression",
 ]
 
 training_schema = {

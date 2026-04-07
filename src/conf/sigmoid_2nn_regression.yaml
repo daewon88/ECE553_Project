@@ -1,0 +1,16 @@
+inherit: 
+    - base.yaml
+
+training:
+    task: sigmoid_2nn_regression
+    task_kwargs: {"hidden_layer_size": 100}
+    curriculum:
+        points:
+            start: 26
+            end: 101
+            inc: 5
+            interval: 2000
+
+out_dir: ../models/sigmoid_2nn_regression_rescaled
+wandb:
+    name: "sigmoid_2nn_regression_standard_rescaled"
